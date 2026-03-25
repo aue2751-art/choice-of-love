@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Campus Crush</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f5f5f5;
+}
+#game {
+  max-width: 400px;
+  margin: auto;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+button {
+  display: block;
+  margin: 10px auto;
+  padding: 10px;
+  width: 80%;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h2>Campus Crush</h2>
+  <p id="story"></p>
+  <p>❤️ 호감도: <span id="love">0</span></p>
+  <div id="choices"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+// 🔥 Firebase 설정 (너 거 그대로)
+const firebaseConfig = {
+  apiKey: "AIzaSyDjICEMl03awdG9OpmOeT9DclJZfEKLGIU",
+  authDomain: "test-5de30.firebaseapp.com",
+  databaseURL: "https://test-5de30-default-rtdb.firebaseio.com",
+  projectId: "test-5de30",
+  storageBucket: "test-5de30.firebasestorage.app",
+  messagingSenderId: "879656544294",
+  appId: "1:879656544294:web:7c4c46fd7a88ccc11cdee7",
+  measurementId: "G-CX7783X8WK"
+};
+
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+console.log("Firebase 연결 완료");
+
+// ---------------- 게임 코드 ----------------
+let love = 0;
+let current = 0;
+
+const storyData = [
+  {
+    text: "입학 첫날, 선배를 만났다.",
+    choices: [
+      { text: "밝게 인사한다", next: 1, love: +2 },
+      { text: "조용히 지나간다", next: 2, love: 0 }
+    ]
+  },
+  {
+    text: "선배가 웃으며 말을 건다.",
+    choices: [
+      { text: "대화한다", next: 3, love: +2 },
+      { text: "어색하게 웃는다", next: 3, love: 0 }
+    ]
+  },
+  {
+    text: "선배가 조금 서운해 보인다.",
+    choices: [
+      { text: "다시 가서 말 건다", next: 3, love: +1 },
+      { text: "그냥 간다", next: 4, love: -1 }
+    ]
+  },
+  {
+    text: "둘 사이가 가까워졌지만 오해가 생겼다.",
+    choices: [
+      { text: "솔직하게 말한다", next: 5, love: +2 },
+      { text: "피한다", next: 5, love: -2 }
+    ]
+  },
+  {
+    text: "관계가 멀어졌다...",
+    choices: [
+      { text: "끝까지 노력한다", next: 5, love: 0 }
+    ]
+  },
+  {
+    text: "결말...",
+    choices: []
+  }
+];
+
+function render() {
+  const scene = storyData[current];
+  document.getElementById("story").innerText = scene.text;
+  document.getElementById("love").innerText = love;
+
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+
+  if (scene.choices.length === 0) {
+    let ending = "";
+
+    if (love >= 5) {
+      ending = "💖 연애 성공!";
+    } else if (love >= 2) {
+      ending = "🙂 친구 엔딩!";
+    } else {
+      ending = "💔 실패...";
+    }
+
+    choicesDiv.innerHTML = `
+      <p>${ending}</p>
+      <button onclick="location.reload()">다시 시작</button>
+    `;
+    return;
+  }
+
+  scene.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.innerText = choice.text;
+    btn.onclick = () => {
+      love += choice.love;
+      current = choice.next;
+      render();
+    };
+    choicesDiv.appendChild(btn);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
